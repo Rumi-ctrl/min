@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d1117">
+  <title>给百度人的科技情书</title>
+
+  <!-- 外部库：打字机效果与海报生成 -->
+  <script src="https://cdn.jsdelivr.net/npm/typed.js@2.1.0/dist/typed.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #111827;
+      --baidu-blue: #2932e1;
+      --cyan: #00ffff;
+      --green: #58f58b;
+      --white: #f5f7ff;
+      --muted: #8590a6;
+      --danger: #ff6b8a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--white);
+      font-family: "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* 整体页面容器：以 iPhone 纵向尺寸为设计基准 */
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 100svh;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 78% 18%, rgba(41, 50, 225, 0.22), transparent 32%),
+        radial-gradient(circle at 12% 82%, rgba(0, 255, 255, 0.1), transparent 28%),
+        var(--bg);
+    }
+
+    /* 科技网格与扫描线 */
+    .app::before,
+    .app::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .app::before {
+      opacity: 0.13;
+      background-image:
+        linear-gradient(rgba(0, 255, 255, 0.28) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 255, 0.28) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: linear-gradient(to bottom, black, transparent 78%);
+    }
+
+    .app::after {
+      opacity: 0.055;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 3px,
+        rgba(255, 255, 255, 0.36) 4px
+      );
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        clamp(20px, 6vw, 32px)
+        max(24px, env(safe-area-inset-bottom));
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity 0.55s ease, transform 0.55s ease, visibility 0.55s;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .screen::-webkit-scrollbar {
+      display: none;
+    }
+
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--cyan);
+      font: 500 11px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .primary-button {
+      position: relative;
+      min-height: 50px;
+      padding: 0 24px;
+      border: 1px solid rgba(0, 255, 255, 0.75);
+      border-radius: 4px;
+      color: #061216;
+      font: 700 14px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.03em;
+      background: var(--cyan);
+      box-shadow:
+        0 0 0 1px rgba(0, 255, 255, 0.12) inset,
+        0 0 22px rgba(0, 255, 255, 0.25);
+      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+    }
+
+    .primary-button:active {
+      transform: translateY(2px) scale(0.985);
+      box-shadow: 0 0 12px rgba(0, 255, 255, 0.18);
+    }
+
+    /* Screen 1：极客登录 */
+    .screen-login {
+      justify-content: space-between;
+    }
+
+    .terminal {
+      width: min(100%, 430px);
+      min-height: 138px;
+      padding: 18px;
+      border: 1px solid rgba(88, 245, 139, 0.22);
+      border-radius: 8px;
+      color: var(--green);
+      font: 13px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: rgba(3, 12, 9, 0.74);
+      box-shadow: 0 12px 42px rgba(0, 0, 0, 0.24);
+    }
+
+    .terminal-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .terminal-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px currentColor;
+      opacity: 0.8;
+    }
+
+    .terminal-prefix {
+      color: rgba(88, 245, 139, 0.45);
+    }
+
+    .login-core {
+      width: min(100%, 390px);
+      margin: auto 0;
+      text-align: center;
+    }
+
+    .login-core h1 {
+      margin: 0;
+      font-size: clamp(28px, 8vw, 38px);
+      line-height: 1.14;
+      letter-spacing: -0.04em;
+      text-shadow: 0 0 28px rgba(41, 50, 225, 0.55);
+    }
+
+    .login-core h1 span {
+      color: var(--cyan);
+    }
+
+    .login-desc {
+      margin: 13px 0 36px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 14px 4px;
+      border: 0;
+      border-bottom: 1px solid rgba(0, 255, 255, 0.55);
+      outline: 0;
+      color: var(--white);
+      text-align: center;
+      font-size: 18px;
+      background: transparent;
+      caret-color: var(--cyan);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .name-input::placeholder {
+      color: #626c80;
+      font-size: 15px;
+    }
+
+    .name-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 8px 16px -14px var(--cyan);
+    }
+
+    .login-button {
+      width: 100%;
+      margin-top: 24px;
+    }
+
+    .error-text {
+      min-height: 20px;
+      margin: 10px 0 0;
+      color: var(--danger);
+      font-size: 12px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: 0.25s ease;
+    }
+
+    .error-text.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .status-line {
+      color: #586174;
+      font: 10px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.12em;
+    }
+
+    /* Screen 2：回忆搜索 */
+    .screen-search {
+      justify-content: center;
+    }
+
+    .search-content {
+      width: min(100%, 460px);
+      text-align: center;
+    }
+
+    .search-logo {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 35px;
+      color: white;
+      font-weight: 800;
+      font-size: 26px;
+      letter-spacing: -0.04em;
+    }
+
+    .search-logo-mark {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 14px 14px 17px 17px;
+      color: white;
+      font: 900 18px/1 sans-serif;
+      background: var(--baidu-blue);
+      transform: rotate(-6deg);
+      box-shadow: 0 0 26px rgba(41, 50, 225, 0.65);
+    }
+
+    .search-title {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 6.4vw, 30px);
+      line-height: 1.3;
+      letter-spacing: -0.03em;
+    }
+
+    .search-subtitle {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .search-box {
+      display: flex;
+      width: 100%;
+      height: 54px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: white;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 18px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .search-input {
+      min-width: 0;
+      flex: 1;
+      padding: 0 15px;
+      border: 0;
+      outline: 0;
+      color: #161b2d;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    .baidu-button {
+      width: 96px;
+      flex: 0 0 96px;
+      border: 0;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      background: var(--baidu-blue);
+      transition: filter 0.2s, transform 0.2s;
+    }
+
+    .baidu-button:active {
+      filter: brightness(1.18);
+      transform: scale(0.98);
+    }
+
+    .tag-label {
+      margin: 24px 0 12px;
+      color: #667085;
+      text-align: left;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      max-height: 194px;
+      overflow-y: auto;
+      padding: 1px 2px 8px 1px;
+      scrollbar-width: none;
+      mask-image: linear-gradient(to bottom, #000 86%, transparent);
+    }
+
+    .tags::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tag {
+      padding: 8px 12px;
+      border: 1px solid rgba(0, 255, 255, 0.18);
+      border-radius: 99px;
+      color: #b9c2d6;
+      font-size: 12px;
+      background: rgba(17, 24, 39, 0.75);
+      transition: 0.22s ease;
+    }
+
+    .tag.active,
+    .tag:active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 255, 255, 0.08);
+      box-shadow: 0 0 14px rgba(0, 255, 255, 0.12);
+    }
+
+    .compile-panel {
+      width: 100%;
+      margin-top: 32px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: 0.3s ease;
+    }
+
+    .compile-panel.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .compile-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      color: var(--cyan);
+      font: 11px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .progress-track {
+      height: 4px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--baidu-blue), var(--cyan));
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .compile-panel.show .progress-bar {
+      animation: compiling 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes compiling {
+      0% { width: 0; }
+      30% { width: 42%; }
+      68% { width: 76%; }
+      100% { width: 100%; }
+    }
+
+    /* Screen 3：玻璃拟物情书 */
+    .screen-letter {
+      justify-content: center;
+    }
+
+    .letter-wrap {
+      width: min(100%, 430px);
+      padding: 1px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(0, 255, 255, 0.8), rgba(41, 50, 225, 0.45), rgba(255, 255, 255, 0.08));
+      box-shadow: 0 25px 90px rgba(0, 0, 0, 0.44), 0 0 35px rgba(41, 50, 225, 0.2);
+    }
+
+    .letter-card {
+      position: relative;
+      min-height: min(525px, 66svh);
+      overflow: hidden;
+      padding: clamp(25px, 7vw, 34px);
+      border-radius: 23px;
+      background:
+        linear-gradient(145deg, rgba(25, 32, 52, 0.88), rgba(13, 17, 23, 0.86)),
+        rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .letter-card::before {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      top: -90px;
+      right: -70px;
+      border-radius: 50%;
+      background: var(--baidu-blue);
+      filter: blur(45px);
+      opacity: 0.34;
+    }
+
+    .letter-card::after {
+      content: "01001010 01101111 01110110 01100101";
+      position: absolute;
+      right: -18px;
+      bottom: 18px;
+      color: rgba(0, 255, 255, 0.08);
+      font: 9px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.12em;
+      transform: rotate(-90deg);
+      transform-origin: bottom right;
+    }
+
+    .card-header,
+    .letter-body,
+    .card-footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .to-label {
+      margin-bottom: 6px;
+      color: var(--cyan);
+      font: 10px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.15em;
+    }
+
+    .letter-name {
+      margin: 0;
+      max-width: 240px;
+      overflow: hidden;
+      color: white;
+      font-size: clamp(25px, 7vw, 34px);
+      line-height: 1.15;
+      letter-spacing: -0.04em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .signal {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 24px;
+    }
+
+    .signal i {
+      display: block;
+      width: 3px;
+      border-radius: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 7px var(--cyan);
+      animation: signal 1.2s ease-in-out infinite alternate;
+    }
+
+    .signal i:nth-child(1) { height: 6px; animation-delay: -0.2s; }
+    .signal i:nth-child(2) { height: 11px; animation-delay: -0.5s; }
+    .signal i:nth-child(3) { height: 17px; animation-delay: -0.8s; }
+    .signal i:nth-child(4) { height: 23px; animation-delay: -1.1s; }
+
+    @keyframes signal {
+      to { opacity: 0.35; transform: scaleY(0.76); }
+    }
+
+    .letter-body {
+      padding: clamp(24px, 6vh, 42px) 0;
+    }
+
+    .keyword-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 18px;
+      padding: 7px 10px;
+      border: 1px solid rgba(0, 255, 255, 0.24);
+      border-radius: 4px;
+      color: var(--cyan);
+      font: 10px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: rgba(0, 255, 255, 0.05);
+    }
+
+    .keyword-chip::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 7px currentColor;
+    }
+
+    .letter-copy {
+      margin: 0;
+      color: #e9edfa;
+      font-size: clamp(15px, 4.2vw, 17px);
+      line-height: 2;
+      letter-spacing: 0.035em;
+      white-space: pre-line;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: auto;
+      color: #747f94;
+      font: 9px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.08em;
+    }
+
+    .heart-code {
+      color: var(--cyan);
+      font-size: 16px;
+      text-shadow: 0 0 12px var(--cyan);
+    }
+
+    .poster-button {
+      width: min(100%, 430px);
+      margin-top: 22px;
+      color: white;
+      border-color: rgba(91, 100, 255, 0.9);
+      background: linear-gradient(100deg, var(--baidu-blue), #545df5);
+      box-shadow: 0 0 28px rgba(41, 50, 225, 0.42);
+    }
+
+    .poster-button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* 海报预览弹层 */
+    .poster-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+      opacity: 0;
+      visibility: hidden;
+      background: rgba(4, 7, 13, 0.94);
+      backdrop-filter: blur(14px);
+      transition: 0.35s ease;
+    }
+
+    .poster-modal.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .poster-modal img {
+      display: block;
+      max-width: min(100%, 430px);
+      max-height: 74svh;
+      border: 1px solid rgba(0, 255, 255, 0.35);
+      border-radius: 16px;
+      object-fit: contain;
+      box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6), 0 0 25px rgba(0, 255, 255, 0.12);
+      -webkit-touch-callout: default;
+    }
+
+    .save-tip {
+      margin: 18px 0 0;
+      color: var(--cyan);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+
+    .close-poster {
+      margin-top: 14px;
+      padding: 8px 16px;
+      border: 0;
+      color: #7c879d;
+      font-size: 12px;
+      background: transparent;
+    }
+
+    @media (max-height: 680px) {
+      .terminal { min-height: 108px; padding: 13px 16px; font-size: 11px; }
+      .terminal-bar { margin-bottom: 8px; }
+      .login-desc { margin-bottom: 22px; }
+      .search-logo { margin-bottom: 20px; }
+      .letter-card { min-height: 430px; }
+      .letter-body { padding: 20px 0; }
+      .letter-copy { line-height: 1.78; }
+      .poster-button { margin-top: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <!-- 第一屏：输入花名 -->
+    <section class="screen screen-login active" id="screen1" aria-label="极客登录">
+      <div class="terminal" aria-live="polite">
+        <div class="terminal-bar" aria-hidden="true">
+          <span class="terminal-dot"></span>
+          <span class="terminal-dot"></span>
+          <span class="terminal-dot"></span>
+        </div>
+        <span class="terminal-prefix">baidu@memory:~$ </span><span id="terminalText"></span>
+      </div>
+
+      <div class="login-core">
+        <p class="eyebrow">A DIGITAL LOVE LETTER</p>
+        <h1>给百度人的<br><span>科技情书</span></h1>
+        <p class="login-desc">连接一段被代码保存的浪漫记忆</p>
+
+        <input
+          class="name-input"
+          id="nameInput"
+          type="text"
+          maxlength="16"
+          autocomplete="off"
+          placeholder="输入你的花名或代号"
+          aria-label="输入你的花名或代号"
+        >
+        <button class="primary-button login-button" id="loginButton" type="button">Init_Connection</button>
+        <p class="error-text" id="nameError">ERROR：请先输入你的花名或代号</p>
+      </div>
+
+      <div class="status-line">ENCRYPTED // MEMORY_PROTOCOL_V3.0</div>
+    </section>
+
+    <!-- 第二屏：选择并搜索回忆关键词 -->
+    <section class="screen screen-search" id="screen2" aria-label="回忆搜索">
+      <div class="search-content">
+        <div class="search-logo" aria-label="百度记忆搜索">
+          <span class="search-logo-mark">du</span>
+          <span>记忆搜索</span>
+        </div>
+
+        <p class="eyebrow">QUERY YOUR MEMORY</p>
+        <h2 class="search-title">回忆一下，你在百度的<br>最高频词汇？</h2>
+        <p class="search-subtitle">// 从亿万条记忆中，检索属于你的那一条</p>
+
+        <div class="search-box">
+          <input class="search-input" id="memoryInput" type="text" maxlength="24" aria-label="回忆关键词">
+          <button class="baidu-button" id="searchButton" type="button">百度一下</button>
+        </div>
+
+        <p class="tag-label">POPULAR_MEMORY_TAGS // 向上滑动查看更多</p>
+        <div class="tags" id="tagList">
+          <button class="tag" type="button" data-value="简单可依赖"># 简单可依赖</button>
+          <button class="tag" type="button" data-value="百度一下"># 百度一下</button>
+          <button class="tag" type="button" data-value="All in AI"># All in AI</button>
+          <button class="tag" type="button" data-value="文心一言"># 文心一言</button>
+          <button class="tag" type="button" data-value="飞桨"># 飞桨</button>
+          <button class="tag" type="button" data-value="Apollo"># Apollo</button>
+          <button class="tag" type="button" data-value="萝卜快跑"># 萝卜快跑</button>
+          <button class="tag" type="button" data-value="大搜"># 大搜</button>
+          <button class="tag" type="button" data-value="凤巢"># 凤巢</button>
+          <button class="tag" type="button" data-value="贴吧"># 贴吧</button>
+          <button class="tag" type="button" data-value="百度网盘"># 百度网盘</button>
+          <button class="tag" type="button" data-value="百度地图"># 百度地图</button>
+          <button class="tag" type="button" data-value="后厂村"># 后厂村</button>
+          <button class="tag" type="button" data-value="西二旗"># 西二旗</button>
+          <button class="tag" type="button" data-value="提测上线"># 提测上线</button>
+          <button class="tag" type="button" data-value="BUG"># BUG</button>
+        </div>
+
+        <div class="compile-panel" id="compilePanel" aria-live="polite">
+          <div class="compile-meta">
+            <span>数据编译中...</span>
+            <span id="progressText">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第三屏：专属情书 -->
+    <section class="screen screen-letter" id="screen3" aria-label="专属科技情书">
+      <div class="letter-wrap" id="captureArea">
+        <article class="letter-card">
+          <header class="card-header">
+            <div>
+              <div class="to-label">TO. MY FAVORITE HUMAN</div>
+              <h2 class="letter-name" id="letterName">百度人</h2>
+            </div>
+            <div class="signal" aria-label="信号已连接">
+              <i></i><i></i><i></i><i></i>
+            </div>
+          </header>
+
+          <div class="letter-body">
+            <span class="keyword-chip" id="keywordChip">MEMORY: LOADING</span>
+            <p class="letter-copy" id="letterCopy"></p>
+          </div>
+
+          <footer class="card-footer">
+            <div>
+              GENERATED BY<br>
+              BAIDU_MEMORY_OS<br>
+              <span id="letterDate">2026.06.30</span>
+            </div>
+            <div class="heart-code">&lt;/love&gt;</div>
+          </footer>
+        </article>
+      </div>
+
+      <button class="primary-button poster-button" id="posterButton" type="button">生成专属告白海报</button>
+    </section>
+
+    <!-- html2canvas 生成后的图片会放入此弹层 -->
+    <div class="poster-modal" id="posterModal" role="dialog" aria-modal="true" aria-label="告白海报预览">
+      <img id="posterImage" alt="专属告白海报">
+      <p class="save-tip">长按保存图片分享</p>
+      <button class="close-poster" id="closePoster" type="button">返回情书</button>
+    </div>
+  </main>
+
+  <script>
+    // ==============================
+    // 可修改区：不同关键词对应的情书文案
+    // ==============================
+    const letterTemplates = {
+      "简单可依赖": [
+        "世界有太多复杂的算法，\n而你始终是我最简单的答案。\n所谓可依赖，\n就是每次人生请求超时，\n我都知道你仍会在。",
+        "我们把复杂留给技术，\n把简单留给彼此。\n愿每一次并肩，\n都像一个稳定运行的接口：\n无需证明，永远响应。",
+        "如果喜欢也有产品原则，\n我想它应该是简单可依赖。\n简单到一句“我在”，\n就能接住你所有未定义的情绪。"
+      ],
+      "百度一下": [
+        "我们用搜索回答世界，\n而你回答了我关于心动的全部问题。\n从亿万结果里遇见你，\n是此生最准确的一次命中。",
+        "百度一下，可以找到很多答案。\n可关于喜欢你这件事，\n不需要输入关键词，\n我的心早已自动补全。",
+        "如果人生是一张搜索页，\n你就是我永远置顶的结果。\n没有竞价，没有排序，\n只因为喜欢本身足够相关。"
+      ],
+      "All in AI": [
+        "世界正在 All in AI，\n而我早已 All in 你。\n算力可以抵达未来，\n你却让每一个当下都值得。",
+        "AI 学会理解千万种语言，\n我却只想读懂你的沉默。\n所有资源都投向未来，\n所有心意都投向你。",
+        "技术不断涌现新的智能，\n可我最珍惜的仍是：\n你看向我时，\n那份无法被模型替代的温柔。"
+      ],
+      "文心一言": [
+        "文心可以写下万千答案，\n我却只想留下一言：喜欢你。\n愿所有未完的故事，\n都由我们一起续写。",
+        "语言模型见过无数表达，\n也许仍算不出你的一次微笑。\n因为真正的心动，\n从来不在训练数据里。",
+        "若把想念写成 Prompt，\n输出会不会都是你的名字？\n我把一言藏进文心，\n把一生留给回音。"
+      ],
+      "飞桨": [
+        "飞桨承载模型驶向远方，\n你承载我每一次大胆想象。\n愿我们持续学习，\n也持续靠近彼此。",
+        "神经网络有许多层，\n我对你的喜欢也一样。\n越往深处训练，\n越确认你是唯一答案。",
+        "模型需要不断迭代，\n心动却在第一版就已收敛。\n关于你，\n我不打算设置停止条件。"
+      ],
+      "Apollo": [
+        "Apollo 让车驶向更远的路，\n而你让我的坐标有了意义。\n就算世界不断重新规划路径，\n我的终点，始终是你。",
+        "你像一束抵达未来的信号，\n穿过传感器、地图与城市灯火。\n我愿做你的长期同行者，\n在每一条未知道路上保持在线。",
+        "自动驾驶可以识别万物，\n却没有算法能完整描述你。\n你是我唯一愿意交出方向盘的，\n那份确定。"
+      ],
+      "萝卜快跑": [
+        "萝卜可以快跑，\n喜欢却值得慢慢抵达。\n愿每一段路都自动规划，\n最终把我带到你身边。",
+        "城市的路有千万条，\n系统会找到最优的一条。\n而我的心从未计算，\n就径直驶向了你。",
+        "无方向盘的车驶向未来，\n有你在的生活驶向浪漫。\n这一次，不问目的地，\n只想和你一起出发。"
+      ],
+      "大搜": [
+        "大搜检索整个世界，\n我却只想查询你的今天。\n快乐是否在线，\n想念是否也与我相关。",
+        "见过亿万次检索与召回，\n最幸运的一次召回是你。\n从人海的索引里，\n精准返回我的身边。",
+        "再大的搜索，也有边界。\n可关于你的好，\n我翻遍所有结果页，\n仍然觉得没有尽头。"
+      ],
+      "凤巢": [
+        "凤巢让每一次连接更有价值，\n而你让每个普通日子都有意义。\n我愿把余生的曝光，\n全部定向给你。",
+        "人群可以被精准定向，\n心动却没有投放策略。\n只是你刚好出现，\n我的全部预算便有了归属。",
+        "世界计算点击与转化，\n我只计算与你相遇的幸运。\n这份喜欢不设上限，\n也永远不会下线。"
+      ],
+      "贴吧": [
+        "那年我们在贴吧盖楼，\n把青春一层一层留在互联网。\n如今最想置顶的帖子，\n标题是：与你的以后。",
+        "旧帖子也许沉入时间，\n熟悉的 ID 仍会唤醒记忆。\n谢谢你出现在我的楼层，\n从此故事不再只读。",
+        "有人在贴吧找到同好，\n我却像找到了同频的灵魂。\n愿我们的故事不断更新，\n永不删帖。"
+      ],
+      "百度网盘": [
+        "网盘替我们保存文件，\n你替我保存了青春。\n那些舍不得删除的瞬间，\n都有一个共同文件名：我们。",
+        "如果记忆可以云端备份，\n我会把与你有关的一切上传。\n永久有效，不限速，\n也永不清空回收站。",
+        "生活的容量总会告急，\n可留给你的空间没有上限。\n愿每一次打开记忆，\n预览里都有你的笑。"
+      ],
+      "百度地图": [
+        "地图知道世界的每条路，\n而我只记得走向你的方向。\n无论实时路况如何，\n你都是我唯一的目的地。",
+        "我们走过的路被地图记录，\n没说出口的心动被我记录。\n愿未来每一次导航，\n都有一句：与您同行。",
+        "城市坐标不断变化，\n你却始终是我的中心点。\n偏航也没关系，\n我会一次次重新规划到你身边。"
+      ],
+      "后厂村": [
+        "后厂村的灯总亮到很晚，\n我们的青春也曾在这里持续运行。\n穿过地铁、晚风与凌晨的代码，\n最值得被保存的，是遇见你。",
+        "从后厂村路到世界尽头，\n城市更新了无数个版本。\n可只要想起与你并肩的夜晚，\n心里的地图就会重新发光。",
+        "有人在后厂村写代码，\n有人在这里写下青春。\n而我想把你写进往后的每个版本，\n作为永不下线的彩蛋。"
+      ],
+      "西二旗": [
+        "西二旗的早高峰人潮汹涌，\n我们却在同一座城市相遇。\n世界像一趟拥挤的地铁，\n还好你与我同站。",
+        "穿过西二旗的风和人海，\n我见过无数匆忙的背影。\n只有你让我愿意停下来，\n认真等下一班未来。",
+        "每天从西二旗出发，\n奔赴需求、代码与理想。\n而我最想抵达的下班路线，\n终点一直是你。"
+      ],
+      "提测上线": [
+        "我们经历需求、开发与提测，\n终于把心动正式上线。\n这一次不灰度、不回滚，\n面向余生全量发布。",
+        "喜欢你这项需求，\n优先级一直是 P0。\n今天完成提测，明天全量上线，\n服务期限：永久。",
+        "人生没有完美版本，\n但我们可以边运行边迭代。\n愿每次上线都有彼此，\n每次复盘仍然心动。"
+      ],
+      "BUG": [
+        "你是我人生里最浪漫的 BUG，\n没有复现路径，也不接受修复。\n从你出现的那一刻起，\n所有理性都开始为心动让路。",
+        "我排查过无数错误，\n却始终找不到想你的根因。\n后来才明白，\n这不是 BUG，\n是喜欢在后台永久运行。",
+        "如果相遇是一段异常代码，\n那我愿意取消所有回滚。\n因为你带来的每次心跳溢出，\n都是系统最诚实的日志。"
+      ],
+      "default": [
+        "搜索框能找到亿万种答案，\n却只有你，是我不必检索的确定。\n愿我们把寻常日子写成代码，\n让浪漫在每一次运行中发生。",
+        "世界每天生成海量数据，\n而关于你的每个瞬间，\n都被我标记为最高优先级。\n无需云端备份，也永不会丢失。",
+        "我们相遇的概率也许很小，\n却像一次精准命中的搜索。\n从此所有未来的关键词，\n都有了同一个指向：你。"
+      ]
+    };
+
+    const state = {
+      userName: "",
+      keyword: ""
+    };
+
+    const screens = [...document.querySelectorAll(".screen")];
+    const nameInput = document.getElementById("nameInput");
+    const nameError = document.getElementById("nameError");
+    const memoryInput = document.getElementById("memoryInput");
+    const compilePanel = document.getElementById("compilePanel");
+    const progressText = document.getElementById("progressText");
+    let isCompiling = false;
+
+    // Typed.js 第一屏终端打字效果
+    function initTerminal() {
+      const strings = [
+        "System Booting...<br>Loading Baidu Memories...<br><span style='color:#00ffff'>Connection ready_</span>"
+      ];
+
+      if (window.Typed) {
+        new Typed("#terminalText", {
+          strings,
+          typeSpeed: 37,
+          backSpeed: 0,
+          startDelay: 350,
+          showCursor: true,
+          cursorChar: "█"
+        });
+      } else {
+        // CDN 不可用时的降级显示
+        document.getElementById("terminalText").innerHTML = strings[0];
+      }
+    }
+
+    // 无刷新淡入淡出切屏
+    function goToScreen(index) {
+      screens.forEach((screen, i) => {
+        screen.classList.toggle("active", i === index - 1);
+      });
+    }
+
+    function submitName() {
+      const value = nameInput.value.trim();
+      if (!value) {
+        nameError.classList.add("show");
+        nameInput.focus();
+        return;
+      }
+
+      state.userName = value;
+      nameError.classList.remove("show");
+      goToScreen(2);
+    }
+
+    document.getElementById("loginButton").addEventListener("click", submitName);
+    nameInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") submitName();
+    });
+    nameInput.addEventListener("input", () => nameError.classList.remove("show"));
+
+    // 点击 Tag 自动填入搜索框并高亮
+    document.getElementById("tagList").addEventListener("click", (event) => {
+      const tag = event.target.closest(".tag");
+      if (!tag || isCompiling) return;
+
+      memoryInput.value = tag.dataset.value;
+      document.querySelectorAll(".tag").forEach(item => item.classList.remove("active"));
+      tag.classList.add("active");
+    });
+
+    // 依据关键词选择对应文案；同一类别内随机一段
+    function getLetterCopy(keyword) {
+      let group = letterTemplates.default;
+      const normalized = keyword.toLowerCase();
+
+      // 标签词优先精确匹配；用户自由输入时再走模糊匹配
+      if (letterTemplates[keyword]) {
+        group = letterTemplates[keyword];
+      } else if (keyword.includes("简单") || keyword.includes("依赖")) {
+        group = letterTemplates["简单可依赖"];
+      } else if (normalized.includes("all in ai") || normalized === "ai") {
+        group = letterTemplates["All in AI"];
+      } else if (keyword.includes("文心") || normalized.includes("ernie")) {
+        group = letterTemplates["文心一言"];
+      } else if (keyword.includes("飞桨") || normalized.includes("paddle")) {
+        group = letterTemplates["飞桨"];
+      } else if (normalized.includes("apollo") || keyword.includes("阿波罗")) {
+        group = letterTemplates["Apollo"];
+      } else if (keyword.includes("萝卜")) {
+        group = letterTemplates["萝卜快跑"];
+      } else if (keyword.includes("搜索") || keyword.includes("百度一下")) {
+        group = letterTemplates["百度一下"];
+      } else if (keyword.includes("大搜")) {
+        group = letterTemplates["大搜"];
+      } else if (keyword.includes("凤巢")) {
+        group = letterTemplates["凤巢"];
+      } else if (keyword.includes("贴吧")) {
+        group = letterTemplates["贴吧"];
+      } else if (keyword.includes("网盘")) {
+        group = letterTemplates["百度网盘"];
+      } else if (keyword.includes("地图")) {
+        group = letterTemplates["百度地图"];
+      } else if (keyword.includes("后厂村")) {
+        group = letterTemplates["后厂村"];
+      } else if (keyword.includes("西二旗")) {
+        group = letterTemplates["西二旗"];
+      } else if (keyword.includes("提测") || keyword.includes("上线")) {
+        group = letterTemplates["提测上线"];
+      } else if (normalized.includes("bug")) {
+        group = letterTemplates["BUG"];
+      }
+
+      return group[Math.floor(Math.random() * group.length)];
+    }
+
+    function renderLetter() {
+      document.getElementById("letterName").textContent = state.userName;
+      document.getElementById("keywordChip").textContent = `MEMORY: ${state.keyword.toUpperCase()}`;
+      document.getElementById("letterCopy").textContent = getLetterCopy(state.keyword);
+
+      const now = new Date();
+      const dateText = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+      ].join(".");
+      document.getElementById("letterDate").textContent = dateText;
+    }
+
+    // 搜索后播放 1.5 秒编译动画
+    function searchMemory() {
+      if (isCompiling) return;
+
+      state.keyword = memoryInput.value.trim() || "属于我们的记忆";
+      memoryInput.value = state.keyword;
+      isCompiling = true;
+      compilePanel.classList.remove("show");
+      void compilePanel.offsetWidth; // 重置 CSS 动画
+      compilePanel.classList.add("show");
+
+      const startTime = performance.now();
+      function updateProgress(currentTime) {
+        const percent = Math.min(100, Math.round((currentTime - startTime) / 15));
+        progressText.textContent = `${percent}%`;
+        if (percent < 100) {
+          requestAnimationFrame(updateProgress);
+        }
+      }
+      requestAnimationFrame(updateProgress);
+
+      window.setTimeout(() => {
+        renderLetter();
+        goToScreen(3);
+        isCompiling = false;
+        compilePanel.classList.remove("show");
+        progressText.textContent = "0%";
+      }, 1500);
+    }
+
+    document.getElementById("searchButton").addEventListener("click", searchMemory);
+    memoryInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") searchMemory();
+    });
+
+    // 使用 html2canvas 将整张情书卡片转为图片
+    document.getElementById("posterButton").addEventListener("click", async () => {
+      const button = document.getElementById("posterButton");
+      const modal = document.getElementById("posterModal");
+      const posterImage = document.getElementById("posterImage");
+
+      if (!window.html2canvas) {
+        alert("海报组件加载失败，请检查网络后重试。");
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "正在生成海报...";
+
+      try {
+        const canvas = await html2canvas(document.getElementById("captureArea"), {
+          scale: Math.min(window.devicePixelRatio * 2, 3),
+          backgroundColor: "#0d1117",
+          useCORS: true,
+          logging: false
+        });
+        posterImage.src = canvas.toDataURL("image/png", 1);
+        modal.classList.add("show");
+      } catch (error) {
+        console.error(error);
+        alert("海报生成失败，请稍后再试。");
+      } finally {
+        button.disabled = false;
+        button.textContent = "生成专属告白海报";
+      }
+    });
+
+    function closePoster() {
+      document.getElementById("posterModal").classList.remove("show");
+    }
+
+    document.getElementById("closePoster").addEventListener("click", closePoster);
+    document.getElementById("posterModal").addEventListener("click", (event) => {
+      if (event.target.id === "posterModal") closePoster();
+    });
+
+    initTerminal();
+  </script>
+</body>
+</html>
